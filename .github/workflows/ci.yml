@@ -34,7 +34,33 @@ env:
   CARGO_INCREMENTAL: "0"
   CARGO_TERM_COLOR: always
 jobs:
+  # Der WebAssembly-Compiler für Serverprojekte steckt auch in der Desktop-App. Einmal unter
+  # Linux bauen; die anderen Jobs übernehmen das Ergebnis.
+  wasm:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: wasm
+      # Dieselbe Version wie die Crate wasm-bindgen (Cargo.lock).
+      - name: wasm-bindgen
+        run: |
+          V=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')
+          wasm-bindgen --version 2>/dev/null | grep -qF "$V" || cargo install --locked wasm-bindgen-cli --version "$V"
+      - run: bash scripts/build-wasm.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wasm
+          path: frontend/web/src/compile/pkg/
+          if-no-files-found: error
+
   check:
+    needs: wasm
     strategy:
       fail-fast: false
       matrix:
@@ -63,6 +89,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: wasm
+          path: frontend/web/src/compile/pkg
       # Baut auch dist/, das die Tauri-Shell beim Kompilieren einbettet.
       - run: npm run build
       - run: npm test
