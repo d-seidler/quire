@@ -1,0 +1,396 @@
+/* History panel ("Verlauf") overlaying the editor area. */
+.hist {
+  --hist-ki-bg: #ede9fe;
+  --hist-ki-fg: #6d28d9;
+  --hist-ki-border: #c4b5fd;
+  --hist-sel-bg: #eff6ff;
+  --hist-sel-border: var(--accent);
+  --hist-add: #15803d;
+  --hist-del: #b91c1c;
+  --hist-diff-add-bg: rgba(34, 197, 94, 0.12);
+  --hist-diff-del-bg: rgba(239, 68, 68, 0.12);
+  --hist-collapsed-bg: #f4f4f5;
+  --hist-chip-bg: #e4e4e7;
+  --hist-chip-fg: #27272a;
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  outline: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .hist {
+    --hist-ki-bg: rgba(139, 92, 246, 0.22);
+    --hist-ki-fg: #c4b5fd;
+    --hist-ki-border: rgba(139, 92, 246, 0.45);
+    --hist-sel-bg: rgba(96, 165, 250, 0.14);
+    --hist-add: #4ade80;
+    --hist-del: #f87171;
+    --hist-diff-add-bg: rgba(74, 222, 128, 0.14);
+    --hist-diff-del-bg: rgba(248, 113, 113, 0.14);
+    --hist-collapsed-bg: #27272a;
+    --hist-chip-bg: #3f3f46;
+    --hist-chip-fg: #e4e4e7;
+  }
+}
+
+.hist[hidden] { display: none; }
+
+.hist-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-alt);
+}
+
+.hist-title { font-weight: 600; white-space: nowrap; }
+.hist-spacer { flex: 1 1 0; min-width: 4px; }
+
+.hist-msg-input,
+.hist-label-input {
+  font: inherit;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--fg);
+  min-width: 0;
+}
+
+.hist-msg-input { flex: 0 1 200px; }
+.hist-msg-input:focus,
+.hist-label-input:focus { outline: none; border-color: var(--accent); }
+.hist-msg-input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.hist-btn {
+  flex: none;
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.hist-btn:hover:not(:disabled) { border-color: var(--accent); }
+.hist-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.hist-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.hist-btn-small { font-size: 12px; padding: 1px 6px; }
+.hist-close { border-color: transparent; background: transparent; padding: 2px 7px; }
+.hist-close:hover { background: var(--bg); border-color: var(--border); }
+
+.hist-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--fg-muted);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.hist-body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+}
+
+.hist-list-pane {
+  flex: 0 0 310px;
+  min-width: 220px;
+  max-width: 45%;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  background: var(--bg-alt);
+  min-height: 0;
+}
+
+.hist-list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.hist-list-footer {
+  flex: none;
+  padding: 8px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: center;
+}
+
+.hist-day-title {
+  margin: 0;
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--fg-muted);
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.hist-version {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  background: var(--bg);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hist-version:hover { background: var(--bg-alt); }
+.hist-version.selected {
+  background: var(--hist-sel-bg);
+  border-left-color: var(--hist-sel-border);
+}
+
+.hist-ver-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hist-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.hist-authors {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.hist-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+
+.hist-ki-badge {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  background: var(--hist-ki-bg);
+  color: var(--hist-ki-fg);
+  border: 1px solid var(--hist-ki-border);
+}
+
+.hist-ver-msg {
+  font-size: 12px;
+  color: var(--fg);
+  word-break: break-word;
+}
+
+.hist-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.hist-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: var(--hist-chip-bg);
+  color: var(--hist-chip-fg);
+}
+
+.hist-chip-remove {
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.hist-chip-remove:hover:not(:disabled) { opacity: 1; }
+.hist-chip-remove:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.hist-label-form {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.hist-label-input { flex: 1 1 0; font-size: 12px; }
+
+.hist-ver-files {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.hist-ver-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+
+.hist-ver-file-path {
+  font-family: var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.hist-ver-file-stat {
+  flex: none;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.hist-stat-add { color: var(--hist-add); }
+.hist-stat-del { color: var(--hist-del); }
+
+.hist-diff-pane {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.hist-diff-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  flex-wrap: wrap;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-alt);
+}
+
+.hist-diff-summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--fg-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hist-diff-content {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hist-empty {
+  padding: 24px 16px;
+  color: var(--fg-muted);
+  text-align: center;
+}
+
+.hist-file {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--bg);
+  flex: none;
+}
+
+.hist-file-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-alt);
+  flex-wrap: wrap;
+}
+
+.hist-file-path {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  word-break: break-all;
+}
+
+.hist-file-status {
+  font-size: 11px;
+  color: var(--fg-muted);
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.hist-binary {
+  padding: 12px;
+  color: var(--fg-muted);
+  font-style: italic;
+}
+
+.hist-diff .cm-editor {
+  height: auto;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 13px;
+}
+
+.hist-diff .cm-editor.cm-focused { outline: none; }
+
+.hist-diff .cm-scroller {
+  font-family: var(--font-mono);
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+.hist-diff .cm-gutters {
+  background: var(--bg-alt);
+  color: var(--fg-muted);
+  border-right: 1px solid var(--border);
+}
+
+.hist-diff .cm-changedLine { background: var(--hist-diff-add-bg); }
+.hist-diff .cm-deletedChunk { background: var(--hist-diff-del-bg); }
+.hist-diff .cm-collapsedLines {
+  color: var(--fg-muted);
+  background: var(--hist-collapsed-bg);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}

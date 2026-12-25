@@ -1,0 +1,39 @@
+/* Outline (headings of the document), below the file tree. */
+.ol { display: flex; flex-direction: column; min-height: 0; flex: 1 1 0; }
+.ol-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 6px 0 6px;
+}
+.ol-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; text-align: left; }
+button.ol-title { height: 28px; padding: 0 8px; border: none; background: transparent; }
+button.ol-title:hover { background: var(--hover); }
+button.ol-title::before {
+  content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 9px; vertical-align: 2px;
+  border: solid var(--fg-muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+.ol-collapsed button.ol-title::before { transform: rotate(-45deg); vertical-align: 1px; }
+.ol-reload { border-color: transparent; background: transparent; color: var(--fg-muted); padding: 0 7px; height: 28px; font-size: 14px; }
+.ol-reload:hover { color: var(--fg); background: var(--hover); }
+.ol-list { flex: 1 1 0; overflow: auto; padding: 0 0 8px; }
+.ol-collapsed .ol-list, .ol-collapsed .ol-reload { display: none; }
+.ol-item {
+  display: block;
+  width: 100%;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ol-item:hover { background: var(--hover); }
+.ol-item[data-level="1"] { font-weight: 600; }
+.ol-empty { margin: 4px 14px; color: var(--fg-muted); }
+/* Below the file tree: at most half of the panel, its header stays when folded. */
+.ol-section { flex: 1 1 0; max-height: 50%; border-top: 1px solid var(--border); }
+.ol-section.ol-collapsed { flex: none; }

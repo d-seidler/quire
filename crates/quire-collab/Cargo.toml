@@ -1,0 +1,23 @@
+[package]
+name = "quire-collab"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Embeddable Yjs rooms, project files and history for Quire."
+
+[dependencies]
+quire-history.workspace = true
+yrs = { workspace = true }
+axum = { workspace = true, features = ["ws"] }
+tokio.workspace = true
+tokio-util.workspace = true
+uuid.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+parking_lot.workspace = true
+notify-debouncer-full.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio-tungstenite = "0.28"

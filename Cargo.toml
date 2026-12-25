@@ -1,0 +1,90 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "src-tauri"]
+exclude = ["vendor"]
+
+[workspace.package]
+version = "0.1.1"
+edition = "2024"
+rust-version = "1.88"
+
+[workspace.dependencies]
+quire-core = { path = "crates/quire-core" }
+quire-sync = { path = "crates/quire-sync" }
+quire-ide = { path = "crates/quire-ide" }
+quire-project = { path = "crates/quire-project" }
+quire-mcp = { path = "crates/quire-mcp" }
+quire-collab = { path = "crates/quire-collab" }
+quire-history = { path = "crates/quire-history" }
+
+typst = "0.15.1"
+typst-kit = "0.15.1"
+typst-ide = "0.15.1"
+typst-pdf = "0.15.1"
+typst-syntax = "0.15.1"
+typst-layout = "0.15.1"
+typst-render = "0.15.1"
+
+tauri = { version = "2.12", features = [] }
+tauri-build = { version = "2.5", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "=2.7.3"
+
+ignore = "0.4"
+globset = "0.4"
+regex = "1"
+notify = "8.2"
+notify-debouncer-full = "0.7"
+trash = "5.3"
+
+rmcp = { version = "3.10", features = ["server", "macros", "transport-streamable-http-server"] }
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "macros", "sync", "time"] }
+uuid = { version = "1", features = ["v4"] }
+base64 = "0.22"
+tokio-util = "0.7"
+yrs = { version = "0.28", features = ["sync"] }
+
+# quire-server (hosted web app)
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres", "migrate", "uuid", "time", "json", "macros"] }
+argon2 = "0.6"
+cookie = "0.18"
+tower = "0.5"
+tower-http = { version = "0.6", features = ["fs", "trace", "limit", "set-header", "compression-gzip", "cors"] }
+clap = { version = "4.6", features = ["derive", "env"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
+reqwest = { version = "0.13", features = ["json", "cookies", "multipart", "stream"] }
+toml = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+time = { version = "0.3", features = ["serde", "formatting", "parsing"] }
+rand = "0.10"
+sha2 = "0.11"
+hex = "0.4"
+futures-util = "0.3"
+
+# quire-wasm (browser compile)
+wasm-bindgen = "=0.2.130"
+js-sys = "0.3"
+serde-wasm-bindgen = "0.6"
+console_error_panic_hook = "0.1"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+parking_lot = "0.12"
+tempfile = "3"
+
+[profile.dev.package."*"]
+# Typst compiles a lot faster at runtime with optimised dependencies. Its debug
+# assertions can fire on valid documents (e.g. in typst-layout's line breaker),
+# so they are off for dependencies like in release builds.
+opt-level = 2
+debug-assertions = false
+
+# Local fork of hayro-write (used by typst-pdf via krilla to embed PDF images).
+# Upstream wraps every embedded PDF in a transparency group, which makes Apple
+# PDFKit misplace tiling patterns (MATLAB spectrograms, colour bars). See
+# vendor/hayro-write/QUIRE.md. Drop this once upstream has a fix.
+[patch.crates-io]
+hayro-write = { path = "vendor/hayro-write" }

@@ -1,0 +1,45 @@
+name: quire
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: quire
+      POSTGRES_USER: quire
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "quire", "-d", "quire"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  quire:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    network_mode: host
+    restart: unless-stopped
+    stop_grace_period: 1m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # serve applies all pending migrations before accepting requests.
+    command: ["serve"]
+    environment:
+      # Intranet without proxy: QUIRE_BIND=0.0.0.0:39500 and QUIRE_TRUST_PROXY=false in .env.
+      QUIRE_BIND: ${QUIRE_BIND:-127.0.0.1:39500}
+      QUIRE_PUBLIC_URL: ${QUIRE_PUBLIC_URL:?set QUIRE_PUBLIC_URL in .env}
+      QUIRE_DATABASE_URL: postgres://quire:${POSTGRES_PASSWORD}@127.0.0.1:5432/quire
+      QUIRE_TRUST_PROXY: ${QUIRE_TRUST_PROXY:-true}
+      QUIRE_METRICS_TOKEN: ${QUIRE_METRICS_TOKEN:-}
+      QUIRE_REGISTRATION: closed
+      QUIRE_DATA_DIR: /var/lib/quire
+      QUIRE_FONTS_DIR: /usr/share/quire/fonts
+    volumes:
+      - /var/lib/quire:/var/lib/quire
+      - ./fonts:/usr/share/quire/fonts:ro
+volumes:
+  postgres:

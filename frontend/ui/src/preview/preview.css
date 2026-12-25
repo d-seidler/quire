@@ -1,0 +1,75 @@
+/* Preview of images and PDFs over the editor area (host: #preview in styles.css). */
+.pv { --pv-check-a: #ffffff; --pv-check-b: #e4e4e7; --pv-page-shadow: rgba(0, 0, 0, 0.25); outline: none; }
+@media (prefers-color-scheme: dark) {
+  .pv { --pv-check-a: #3f3f46; --pv-check-b: #27272a; --pv-page-shadow: rgba(0, 0, 0, 0.6); }
+}
+
+.pv-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-alt);
+  min-width: 0;
+  white-space: nowrap;
+}
+.pv-name { font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.pv-meta { color: var(--fg-muted); flex: none; }
+.pv-meta:empty { display: none; }
+.pv-spacer { flex: 1 1 0; min-width: 4px; }
+.pv-zoom { color: var(--fg-muted); min-width: 4.2em; text-align: center; font-variant-numeric: tabular-nums; flex: none; }
+.pv-btn {
+  flex: none;
+  font: inherit;
+  color: var(--fg);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 1px 7px;
+  cursor: pointer;
+}
+.pv-btn:hover { background: var(--bg); border-color: var(--border); }
+.pv-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.pv-close { margin-left: 4px; }
+
+.pv-scroller { flex: 1 1 0; min-height: 0; overflow: auto; position: relative; background: var(--bg-alt); }
+/* min-width/height + margin:auto centers small content and lets big content scroll from its edge. */
+.pv-stage { display: flex; min-width: 100%; min-height: 100%; width: max-content; padding: 16px; box-sizing: border-box; }
+.pv-image, .pv-pages { margin: auto; }
+
+.pv-image {
+  display: block;
+  max-width: none;
+  image-rendering: auto;
+  box-shadow: 0 0 0 1px var(--border);
+  background-color: var(--pv-check-a);
+  background-image:
+    linear-gradient(45deg, var(--pv-check-b) 25%, transparent 25%, transparent 75%, var(--pv-check-b) 75%),
+    linear-gradient(45deg, var(--pv-check-b) 25%, transparent 25%, transparent 75%, var(--pv-check-b) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+.pv-pages { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.pv-page { position: relative; background: #ffffff; box-shadow: 0 1px 4px var(--pv-page-shadow); flex: none; }
+.pv-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.pv-indicator {
+  position: absolute;
+  right: 20px;
+  bottom: 12px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--fg-muted);
+  border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* Schmaler Editorbereich: Kopfzeile bricht um, Name und Schließen bleiben sichtbar. */
+.pv-header { flex-wrap: wrap; row-gap: 2px; }
+.pv-name { flex: 1 1 6em; }
+.pv-close { order: -1; margin-left: 0; margin-right: 4px; }

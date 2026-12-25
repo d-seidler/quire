@@ -1,0 +1,82 @@
+/* Hilfe "Typst für LaTeX-Nutzer" über dem Editorbereich. */
+#hilfe { position: absolute; inset: 0; z-index: 11; display: flex; flex-direction: column; background: var(--bg); }
+#hilfe[hidden] { display: none; }
+
+.hilfe-kopf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-alt);
+  flex-wrap: wrap;
+}
+.hilfe-titel { font-weight: 600; white-space: nowrap; }
+.hilfe-suche {
+  flex: 1 1 12em;
+  min-width: 0;
+  font: inherit;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.hilfe-suche:focus { outline: none; border-color: var(--accent); }
+.hilfe-btn { padding: 2px 8px; }
+
+.hilfe-koerper { flex: 1 1 0; min-height: 0; display: flex; }
+.hilfe-leiste {
+  flex: 0 0 170px;
+  overflow: auto;
+  padding: 8px 4px;
+  border-right: 1px solid var(--border);
+  background: var(--bg-alt);
+  display: flex;
+  flex-direction: column;
+}
+.hilfe-link {
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 3px 8px;
+  border-radius: 4px;
+  color: var(--fg);
+}
+.hilfe-link:hover { background: var(--bg); color: var(--accent); }
+/* Schmaler Editor: Sprungleiste weglassen. */
+@container (max-width: 520px) { .hilfe-leiste { display: none; } }
+#hilfe { container-type: inline-size; }
+
+.hilfe-inhalt { flex: 1 1 0; min-width: 0; overflow: auto; padding: 4px 16px 32px; }
+.hilfe-abschnitt h2 { font-size: 15px; margin: 18px 0 6px; }
+.hilfe-einleitung { color: var(--fg-muted); margin: 0 0 8px; max-width: 70ch; }
+.hilfe-leer { color: var(--fg-muted); }
+
+.hilfe-zeile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 4px 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+.hilfe-spalten { color: var(--fg-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; border-top: none; }
+.hilfe-latex code, .hilfe-code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.hilfe-latex code { color: var(--fg-muted); }
+.hilfe-typst { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
+.hilfe-code {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--bg-alt);
+}
+.hilfe-kopieren { font-size: 11px; padding: 1px 6px; flex: none; opacity: 0; }
+.hilfe-zeile:hover .hilfe-kopieren, .hilfe-kopieren:focus-visible { opacity: 1; }
+.hilfe-hinweis { grid-column: 1 / -1; color: var(--fg-muted); font-size: 12px; }

@@ -1,0 +1,79 @@
+name: CI
+# Minuten zählen (privates Repository: Linux 1×, Windows 2×, macOS 10×), daher:
+# - Pushes auf main und Pull Requests laufen nur unter Linux;
+# - macOS und Windows nur auf Anforderung (Actions → CI → Run workflow → Systeme wählen),
+#   etwa vor einem Release; der Release-Workflow baut ohnehin auf allen drei Systemen;
+# - Versions-Tags starten kein CI (der getaggte Commit lief schon auf main);
+# - ein neuerer Push auf denselben Branch oder PR bricht den laufenden Lauf ab;
+# - Änderungen nur an Bildern und Prosa-Doku starten keinen Lauf.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.png"
+      - "**/*.md"
+  pull_request:
+    paths-ignore:
+      - "**/*.png"
+      - "**/*.md"
+  workflow_dispatch:
+    inputs:
+      systems:
+        description: "Zusätzlich prüfen unter (macOS-Minuten zählen 10×, Windows 2×)"
+        type: choice
+        options: [nur Linux, Windows, macOS, alle]
+        default: nur Linux
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+env:
+  # Ohne Debug-Info sind die Testprogramme viel kleiner (sonst wird der Platz auf dem
+  # Linux-Runner beim Linken knapp).
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: always
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: >-
+          ${{ fromJSON(
+            inputs.systems == 'alle' && '["ubuntu-22.04","macos-latest","windows-latest"]' ||
+            inputs.systems == 'Windows' && '["ubuntu-22.04","windows-latest"]' ||
+            inputs.systems == 'macOS' && '["ubuntu-22.04","macos-latest"]' ||
+            '["ubuntu-22.04"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ startsWith(matrix.os, 'ubuntu') && 40 || 60 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      # Formatierung braucht keinen Build: in Sekunden scheitern, vor jedem Kompilieren.
+      - run: cargo fmt --all --check
+      - name: Linux-Pakete für Tauri (WebKitGTK)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Baut auch dist/, das die Tauri-Shell beim Kompilieren einbettet.
+      - run: npm run build
+      - run: npm test
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # Nur main schreibt den Cache; Pull Requests nutzen ihn mit.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      # clippy nur unter Linux: unter Windows/macOS kostet es ~20 Minuten zusätzlich (es teilt
+      # keine Build-Ergebnisse mit cargo test) und fände nur in den wenigen
+      # plattformeigenen Zweigen etwas anderes.
+      - if: runner.os == 'Linux'
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      # --no-fail-fast: alle fehlschlagenden Crates zeigen, nicht nur das erste.
+      - run: cargo test --workspace --locked --no-fail-fast

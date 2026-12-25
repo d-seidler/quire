@@ -1,0 +1,16 @@
+[package]
+name = "quire-ide"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+quire-core = { path = "../quire-core", default-features = false }
+typst.workspace = true
+typst-ide.workspace = true
+typst-syntax.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+quire-core = { path = "../quire-core" }
+tempfile.workspace = true

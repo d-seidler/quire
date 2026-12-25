@@ -1,0 +1,38 @@
+import { register } from "../i18n";
+
+export const t = register("viewer", {
+  de: {
+    zoomOut: "Verkleinern",
+    zoomIn: "Vergrößern",
+    width: "Breite",
+    fitWidth: "An Breite anpassen",
+    page: "Seite",
+    fitPage: "Ganze Seite einpassen",
+    source: "← Zur Quelle",
+    sourceTitle: "Stelle im Quelltext zeigen (Doppelklick ins PDF)",
+    back: "← Zurück",
+    backTitle: "Zurück zur Stelle vor dem Link ({shortcut})",
+    pageNumber: "Seitenzahl",
+    empty: "Noch kein PDF",
+    dest: "Zum Verweisziel springen",
+    linkError: "Link konnte nicht geöffnet werden: {error}",
+    pdfError: "PDF konnte nicht geladen werden: {error}",
+  },
+  en: {
+    zoomOut: "Zoom out",
+    zoomIn: "Zoom in",
+    width: "Width",
+    fitWidth: "Fit to width",
+    page: "Page",
+    fitPage: "Fit page",
+    source: "← Go to source",
+    sourceTitle: "Show location in source (double-click the PDF)",
+    back: "← Back",
+    backTitle: "Return to the previous location ({shortcut})",
+    pageNumber: "Page number",
+    empty: "No PDF yet",
+    dest: "Go to link destination",
+    linkError: "Could not open link: {error}",
+    pdfError: "Could not load PDF: {error}",
+  },
+});

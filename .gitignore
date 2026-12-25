@@ -1,0 +1,8 @@
+/target
+/dist
+/node_modules
+/src-tauri/gen
+/.worktrees
+.DS_Store
+/dist-web
+/frontend/web/src/compile/pkg

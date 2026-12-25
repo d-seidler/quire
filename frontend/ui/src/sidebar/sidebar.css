@@ -1,0 +1,257 @@
+/* Sidebar: project tree and search/replace. Colors come from styles.css. */
+.sb {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  --sb-hover: var(--hover);
+  --sb-selected: var(--accent-soft);
+  --sb-match: color-mix(in srgb, var(--warning) 35%, transparent);
+}
+.sb [hidden] { display: none !important; }
+
+.sb-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--border);
+}
+.sb-tab {
+  flex: 1;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg-muted);
+  padding: 6px 8px;
+}
+.sb-tab:hover { color: var(--fg); border-color: transparent; }
+.sb-tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+
+.sb-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- tree ---- */
+.sb-tree { padding: 6px 0; user-select: none; }
+.sb-row,
+.sb-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 6px;
+  min-height: 27px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sb-row:hover,
+.sb-group:hover,
+.sb-hit:hover { background: var(--sb-hover); }
+.sb-caret {
+  flex: 0 0 12px;
+  color: var(--fg-muted);
+  font-size: 10px;
+  text-align: center;
+}
+.sb-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.sb-file .sb-name { flex: 1 1 auto; }
+.sb-dir .sb-name { font-weight: 500; }
+.sb-binary .sb-name { color: var(--fg-muted); }
+.sb-main { background: var(--sb-selected); }
+.sb-main .sb-name { font-weight: 600; }
+.sb-badge {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 8px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+/* Open review items: a pill on files, a dot on collapsed folders. Only rendered
+   when there are items, so names keep the full width otherwise. */
+.sb-review-pill {
+  flex: 0 0 auto;
+  min-width: 16px;
+  padding: 0 5px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  text-align: center;
+  color: #fff;
+  background: #2563eb;
+}
+.sb-review-pill.sb-review-ai { background: #7c3aed; }
+.sb-review-dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: #2563eb;
+}
+@media (prefers-color-scheme: dark) {
+  .sb-review-pill { background: #3b82f6; color: #0b1020; }
+  .sb-review-pill.sb-review-ai { background: #a78bfa; }
+  .sb-review-dot { background: #60a5fa; }
+}
+/* Where dropped files go: a folder with its contents, or the whole project. */
+.sb-row.sb-drop { background: var(--accent-soft); }
+.sb-files.sb-drop { box-shadow: inset 0 0 0 2px var(--accent); }
+.sb-empty { padding: 8px 10px; color: var(--fg-muted); }
+
+.sb-menu {
+  position: fixed;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+.sb-menu-item {
+  border: none;
+  background: transparent;
+  text-align: left;
+}
+.sb-menu-item:hover:not(:disabled) { background: var(--sb-selected); }
+.sb-menu-item:disabled { color: var(--fg-muted); cursor: default; }
+
+/* ---- search ---- */
+.sb-search { padding: 12px 0 0; }
+.sb-search-row {
+  display: flex;
+  gap: 4px;
+  padding: 0 12px 8px;
+}
+.sb-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  padding: 5px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+}
+.sb-input:focus { outline: none; border-color: var(--accent); }
+.sb-toggle {
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+.sb-toggle[aria-pressed="true"] {
+  color: var(--fg);
+  border-color: var(--accent);
+  background: var(--sb-selected);
+}
+.sb-replace-btn { flex: 0 0 auto; padding: 3px 8px; }
+.sb-replace-btn:disabled { opacity: 0.5; cursor: default; }
+
+.sb-confirm {
+  margin: 0 8px 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--warning);
+  border-radius: 4px;
+  background: var(--bg);
+}
+.sb-confirm-text { margin-bottom: 6px; overflow-wrap: anywhere; }
+.sb-confirm-buttons { display: flex; gap: 6px; }
+.sb-confirm-ok { border-color: var(--accent); color: var(--accent); }
+
+.sb-error {
+  margin: 0 8px 6px;
+  color: var(--error);
+  overflow-wrap: anywhere;
+}
+.sb-summary { padding: 0 10px 4px; color: var(--fg-muted); font-size: 12px; }
+.sb-summary:empty { display: none; }
+
+.sb-results { padding-bottom: 8px; }
+.sb-group { font-size: 12px; }
+.sb-dirname {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fg-muted);
+  font-size: 11px;
+}
+.sb-count {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 10px;
+  background: var(--border);
+  color: var(--fg);
+}
+.sb-hit {
+  padding: 1px 8px 1px 28px;
+  cursor: pointer;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.sb-match {
+  background: var(--sb-match);
+  color: inherit;
+  border-radius: 2px;
+}
+
+/* ---- Dateibaum: Werkzeugleiste, Symbole, Bearbeiten ---- */
+.sb-files { display: flex; flex-direction: column; min-height: 0; }
+.sb-tree { flex: 1 1 auto; outline: none; padding-bottom: 24px; }
+.sb-tool-toggle[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
+
+.sb-icon {
+  flex: 0 0 14px;
+  display: inline-flex;
+  color: var(--fg-muted);
+}
+.sb-icon svg { display: block; }
+.sb-icon-ordner, .sb-icon-ordner-offen { color: #c49a2c; }
+.sb-icon-typ { color: #239dad; }
+.sb-icon-bib { color: #a0522d; }
+.sb-icon-bild { color: #4f9d4f; }
+.sb-icon-pdf { color: #d6453d; }
+.sb-icon-daten { color: #7b68ee; }
+
+.sb-selected { box-shadow: inset 2px 0 0 var(--accent); background: var(--sb-hover); }
+.sb-hidden-entry { opacity: 0.55; }
+
+.sb-editing { flex-wrap: wrap; }
+.sb-edit {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  padding: 0 4px;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.sb-invalid .sb-edit { border-color: var(--error); }
+.sb-edit-error {
+  flex: 1 0 100%;
+  padding: 2px 0 2px 30px;
+  font-size: 11px;
+  color: var(--error);
+}
+
+.sb-menu-sep { height: 1px; margin: 3px 6px; background: var(--border); }
+.sb-danger { color: var(--error); }

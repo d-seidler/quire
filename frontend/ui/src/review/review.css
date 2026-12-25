@@ -1,0 +1,354 @@
+/* Review mode: tracked changes, comment highlights and the legacy side panel. */
+:root {
+  --review-color: #2563eb;
+  --review-ai-color: #8b5cf6;
+  --review-comment-bg: rgba(250, 204, 21, 0.32);
+  --review-comment-border: #eab308;
+  --review-delete-color: #dc2626;
+  --review-delete-bg: rgba(220, 38, 38, 0.12);
+  --review-surface: #ffffff;
+  --review-surface-alt: #f4f4f5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --review-color: #60a5fa;
+    --review-ai-color: #a78bfa;
+    --review-comment-bg: rgba(250, 204, 21, 0.22);
+    --review-comment-border: #ca8a04;
+    --review-delete-color: #f87171;
+    --review-delete-bg: rgba(248, 113, 113, 0.16);
+    --review-surface: #1e1e1e;
+    --review-surface-alt: #252526;
+  }
+}
+
+/* ---- CodeMirror decorations --------------------------------------------- */
+
+/* Readable on every author colour: the text keeps the normal text colour, the
+   author colour only tints the background and draws the underline/edge. */
+.cm-review-insert {
+  color: var(--fg);
+  background-color: color-mix(in srgb, var(--review-color) 14%, transparent);
+  text-decoration: underline 2px solid var(--review-color);
+  text-underline-offset: 2px;
+  border-radius: 2px;
+}
+
+.cm-review-delete {
+  display: inline;
+  background-color: var(--review-delete-bg);
+  color: var(--fg);
+  opacity: 0.85;
+  text-decoration: line-through 1.5px solid var(--review-delete-color);
+  border-left: 2px solid var(--review-color, var(--review-delete-color));
+  padding: 0 2px;
+  border-radius: 2px;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.cm-review-comment {
+  background-color: var(--review-comment-bg);
+  border-bottom: 2px dotted var(--review-comment-border);
+  border-radius: 2px;
+}
+
+.cm-review-ai {
+  --review-color: var(--review-ai-color);
+}
+
+.cm-review-comment.cm-review-ai {
+  --review-comment-bg: color-mix(in srgb, var(--review-ai-color) 25%, transparent);
+  --review-comment-border: var(--review-ai-color);
+}
+
+.cm-review-focused {
+  background-color: color-mix(in srgb, var(--review-color) 25%, var(--bg));
+  box-shadow: inset 0 0 0 1px var(--review-color);
+  opacity: 1;
+}
+
+.cm-review-comment.cm-review-focused {
+  background-color: color-mix(in srgb, var(--review-comment-border) 42%, var(--bg));
+  box-shadow: inset 0 0 0 1px var(--review-comment-border);
+}
+
+/* ---- Review side panel -------------------------------------------------- */
+
+.rv {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg-alt, var(--review-surface-alt));
+  color: var(--fg, inherit);
+  font-family: var(--font-ui, sans-serif);
+  font-size: 12px;
+}
+
+.rv[hidden] {
+  display: none !important;
+}
+
+.rv-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border, #d4d4d8);
+  background: var(--bg-alt, var(--review-surface-alt));
+}
+
+.rv-counters {
+  font-weight: 600;
+  color: var(--fg, inherit);
+}
+
+.rv-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.rv-chip {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #d4d4d8);
+  background: var(--bg, var(--review-surface));
+  color: var(--fg-muted, #71717a);
+  cursor: pointer;
+}
+
+.rv-chip[aria-pressed="true"],
+.rv-chip.active {
+  color: var(--fg, inherit);
+  border-color: var(--accent, #2563eb);
+  background: color-mix(in srgb, var(--accent, #2563eb) 16%, transparent);
+}
+
+.rv-bulk {
+  display: flex;
+  gap: 6px;
+}
+
+.rv-bulk button {
+  flex: 1 1 0;
+  font-size: 11px;
+  padding: 3px 6px;
+}
+
+.rv-bulk button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.rv-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rv-empty {
+  padding: 12px 8px;
+  color: var(--fg-muted, #71717a);
+  text-align: center;
+}
+
+.rv-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  background: var(--bg, var(--review-surface));
+  border: 1px solid var(--border, #d4d4d8);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.rv-item:hover {
+  border-color: var(--accent, #2563eb);
+}
+
+.rv-item-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rv-avatar {
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--review-color, #2563eb);
+}
+
+.rv-author {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rv-badge-ai {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--review-ai-color) 20%, transparent);
+  color: var(--review-ai-color);
+  border: 1px solid var(--review-ai-color);
+}
+
+.rv-time {
+  margin-left: auto;
+  color: var(--fg-muted, #71717a);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.rv-quote {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--bg-alt, var(--review-surface-alt));
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.rv-item-delete .rv-quote {
+  text-decoration: line-through 1.5px solid var(--review-delete-color);
+  background: var(--review-delete-bg);
+  color: var(--fg);
+}
+
+.rv-comment-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.rv-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 8px;
+  border-left: 2px solid var(--border, #d4d4d8);
+}
+
+.rv-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+}
+
+.rv-reply-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rv-reply-form {
+  display: flex;
+  gap: 4px;
+}
+
+.rv-reply-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  padding: 2px 6px;
+  border: 1px solid var(--border, #d4d4d8);
+  border-radius: 4px;
+  background: var(--bg, var(--review-surface));
+  color: var(--fg, inherit);
+}
+
+.rv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.rv-actions button {
+  font-size: 11px;
+  padding: 2px 7px;
+}
+
+/* "Auch in anderen Dateien": hint on open items of files that are not active. */
+.rv-others {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border, #d4d4d8);
+}
+
+.rv-others-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg-muted, #71717a);
+}
+
+.rv-others-prominent {
+  margin-top: 0;
+  padding: 8px;
+  border: 1px solid var(--accent, #2563eb);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent, #2563eb) 10%, var(--bg, var(--review-surface)));
+}
+
+.rv-others-prominent .rv-others-title {
+  font-size: 12px;
+  color: var(--fg, inherit);
+}
+
+.rv-other {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 8px;
+  font: inherit;
+  text-align: left;
+  color: var(--fg, inherit);
+  background: var(--bg, var(--review-surface));
+  border: 1px solid var(--border, #d4d4d8);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.rv-other:hover,
+.rv-other:focus-visible {
+  border-color: var(--accent, #2563eb);
+}
+
+.rv-other-path {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rv-other-counts {
+  flex: 0 0 auto;
+  color: var(--fg, inherit);
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+.rv-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

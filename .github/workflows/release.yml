@@ -1,0 +1,198 @@
+name: Release
+# Baut Quire für macOS (universal: Apple Silicon und Intel), Windows und Linux und
+# veröffentlicht die Pakete als GitHub-Release. Start mit einem Versions-Tag, der zur Version in
+# Cargo.toml, src-tauri/tauri.conf.json und package.json passt:
+#   git tag v0.1.0 && git push origin v0.1.0
+# oder im Actions-Tab (Release → Run workflow) mit einem vorhandenen Tag. Die Dateinamen tragen
+# keine Version, damit https://github.com/<repo>/releases/latest/download/<datei> (in der
+# README verlinkt) immer das neueste Release liefert. Der Release-Text ist der neueste
+# Abschnitt aus CHANGELOG.md.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Vorhandener Tag, der gebaut und veröffentlicht wird (z. B. v0.1.0)"
+        required: true
+permissions:
+  contents: write
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+  CARGO_INCREMENTAL: "0"
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            name: macos
+          - os: windows-latest
+            name: windows
+          # Das älteste unterstützte Ubuntu, damit das Paket auch mit älterer glibc läuft.
+          - os: ubuntu-22.04
+            name: linux
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Version muss zum Tag passen
+        shell: bash
+        run: |
+          CARGO=$(grep -m1 '^version' Cargo.toml | sed 's/.*"\(.*\)".*/\1/')
+          TAURI=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          NPM=$(node -p "require('./package.json').version")
+          echo "VERSION=$CARGO" >> "$GITHUB_ENV"
+          for v in "$CARGO" "$TAURI" "$NPM"; do
+            if [ "v$v" != "$TAG" ]; then
+              echo "::error::Tag $TAG passt nicht zu den Versionen (Cargo.toml $CARGO, tauri.conf.json $TAURI, package.json $NPM)"
+              exit 1
+            fi
+          done
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.name == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - name: Linux-Pakete für Tauri (WebKitGTK)
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release
+
+      - name: Bauen (macOS, universal)
+        if: matrix.name == 'macos'
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
+        run: |
+          npx tauri build --ci --target universal-apple-darwin --bundles app,dmg
+          mkdir -p upload
+          cp target/universal-apple-darwin/release/bundle/dmg/*.dmg upload/Quire-macos-universal.dmg
+
+      - name: Bauen (Windows)
+        if: matrix.name == 'windows'
+        shell: bash
+        run: |
+          npx tauri build --ci --bundles nsis
+          mkdir -p upload
+          cp target/release/bundle/nsis/*-setup.exe upload/Quire-windows-x64-setup.exe
+          cp target/release/quire.exe upload/Quire.exe
+          (cd upload && 7z a Quire-windows-x64-portable.zip Quire.exe && rm Quire.exe)
+
+      - name: Bauen (Linux)
+        if: matrix.name == 'linux'
+        run: |
+          npx tauri build --ci --bundles deb,appimage
+          mkdir -p upload
+          cp target/release/bundle/deb/*.deb upload/Quire-linux-x64.deb
+          cp target/release/bundle/appimage/*.AppImage upload/Quire-linux-x64.AppImage
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: upload/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: upload
+          merge-multiple: true
+      - name: Release-Text aus CHANGELOG.md
+        run: |
+          {
+            echo "## Download"
+            echo
+            echo "| System | Datei |"
+            echo "|---|---|"
+            for n in Quire-macos-universal.dmg Quire-windows-x64-setup.exe \
+                     Quire-windows-x64-portable.zip Quire-linux-x64.AppImage Quire-linux-x64.deb; do
+              [ -f "upload/$n" ] || continue
+              case "$n" in
+                *macos*) sys="macOS 11+ (Apple Silicon und Intel)" ;;
+                *setup.exe) sys="Windows 10/11 (64 Bit), Installationsprogramm" ;;
+                *portable*) sys="Windows 10/11 (64 Bit), ohne Installation" ;;
+                *AppImage) sys="Linux (x86-64), AppImage" ;;
+                *.deb) sys="Linux (x86-64), Debian/Ubuntu-Paket" ;;
+              esac
+              echo "| $sys | [$n](https://github.com/${{ github.repository }}/releases/download/$TAG/$n) |"
+            done
+            echo
+            echo "**macOS:** DMG öffnen und Quire nach „Programme“ ziehen, dann beim ersten Start"
+            echo "Rechtsklick › Öffnen (die App ist nicht notarisiert). Meldet macOS, sie sei beschädigt:"
+            echo '`xattr -dr com.apple.quarantine /Applications/Quire.app` im Terminal.'
+            echo
+            echo "**Windows:** Installationsprogramm starten, oder die ZIP-Datei entpacken und Quire.exe"
+            echo "starten. Warnt SmartScreen: Weitere Informationen › Trotzdem ausführen (nicht signiert)."
+            echo "Braucht die WebView2-Laufzeit (bei Windows 10/11 meist vorhanden; das Installationsprogramm"
+            echo "lädt sie bei Bedarf nach)."
+            echo
+            echo '**Linux:** `chmod +x Quire-linux-x64.AppImage` und starten, oder'
+            echo '`sudo apt install ./Quire-linux-x64.deb`.'
+            echo
+            echo "Für den Verlauf (Versionen, Vergleich) muss Git installiert sein."
+            echo
+            # Der neueste Abschnitt des Changelogs (vom ersten „## “ bis zum nächsten), an ganzen
+            # Einträgen gekürzt, weit unter GitHubs Grenze von 125 000 Zeichen.
+            awk -v url="https://github.com/${{ github.repository }}/blob/$TAG/CHANGELOG.md" '
+              /^## /{n++} n!=1{next}
+              { len += length($0) + 1 }
+              len > 60000 && /^(- |#)/ { print "\n… und mehr: siehe [vollständiges Changelog](" url ")."; exit }
+              { print }' CHANGELOG.md | sed '1s/^## /## Änderungen in /'
+          } > notes.md
+          cat notes.md
+      - name: Veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" upload/* --clobber
+            gh release edit "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" upload/* --title "Quire ${TAG#v}" --notes-file notes.md --latest
+          fi
+      # Ein öffentliches Repository spiegelt die Releases (<owner>/Quire-releases), damit Leute
+      # ohne Zugriff auf dieses Repository die Downloads und die neueste Versionsnummer
+      # (latest.json) bekommen. Braucht das Secret RELEASES_TOKEN (Token mit „Contents: read and
+      # write“ auf jenem Repository); ohne es wird der Schritt übersprungen.
+      - name: In das öffentliche Release-Repository spiegeln
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          MIRROR: ${{ github.repository_owner }}/Quire-releases
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "Kein Secret RELEASES_TOKEN: Release nicht gespiegelt, latest.json nicht aktualisiert."
+            exit 0
+          fi
+          VERSION=${TAG#v}
+          sed "s#github.com/${{ github.repository }}/releases#github.com/$MIRROR/releases#g; s#https://github.com/${{ github.repository }}/blob/[^)]*#https://github.com/$MIRROR/releases#g" \
+            notes.md > mirror-notes.md
+          if gh release view "$TAG" -R "$MIRROR" >/dev/null 2>&1; then
+            gh release upload "$TAG" upload/* --clobber -R "$MIRROR"
+            gh release edit "$TAG" --notes-file mirror-notes.md -R "$MIRROR"
+          else
+            gh release create "$TAG" upload/* -R "$MIRROR" --title "Quire $VERSION" \
+              --notes-file mirror-notes.md --latest
+          fi
+          jq -n --arg v "$VERSION" --arg u "https://github.com/$MIRROR/releases/tag/$TAG" \
+            '{version: $v, url: $u, notes: ""}' > latest.json
+          cat latest.json
+          SHA=$(gh api "repos/$MIRROR/contents/latest.json" -q .sha 2>/dev/null || true)
+          gh api -X PUT "repos/$MIRROR/contents/latest.json" \
+            -f message="Quire $VERSION" -f content="$(base64 -w0 latest.json)" \
+            ${SHA:+-f sha="$SHA"}

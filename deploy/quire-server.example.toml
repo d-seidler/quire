@@ -1,0 +1,36 @@
+# Lokaler HTTP-Endpunkt für tailscaled oder Caddy.
+bind = "127.0.0.1:39500"
+# Öffentliche HTTPS-Adresse ohne abschließenden Schrägstrich.
+public_url = "https://machine.tailnet.ts.net"
+# Zugang zur lokalen PostgreSQL-Datenbank. Passwort im URI kodieren.
+database_url = "postgres://quire@127.0.0.1:5432/quire"
+# Projektdateien, Papierkorb und Paketcache.
+data_dir = "/var/lib/quire"
+# Gebaute Web-App mit index.html.
+web_dir = "/usr/share/quire/web"
+# Optionale zusätzliche Schriftdateien.
+fonts_dir = "/usr/share/quire/fonts"
+# Konten per Admin-Einladung.
+registration = "closed"
+# Client-IP aus X-Forwarded-For bei lokalem Proxy übernehmen.
+trust_proxy = true
+# Weitere Proxys (genaue IP-Adressen), etwa Caddy in einem anderen Container.
+# trusted_proxies = ["10.214.74.2"]
+# Optionales Bearer-Token für Prometheus-Abfragen an /api/v1/metrics.
+# metrics_token = "REPLACE_WITH_RANDOM_SECRET"
+# Quelle für Typst-Pakete.
+package_upstream = "https://packages.typst.org"
+# Ruhezeit vor einem Verlaufssnapshot in Sekunden.
+history_idle_secs = 120
+
+[limits]
+# Höchstgröße eines Projekts in Bytes.
+max_project_bytes = 524288000
+# Höchstgröße einer Datei in Bytes.
+max_file_bytes = 104857600
+# Höchstgröße eines Uploads in Bytes.
+max_upload_bytes = 209715200
+# Projekte pro Benutzer.
+max_projects_per_user = 200
+# Gleichzeitige WebSocket-Verbindungen pro Benutzer.
+max_ws_per_user = 64

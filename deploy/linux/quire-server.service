@@ -1,0 +1,20 @@
+[Unit]
+Description=Hosted Quire
+After=network.target postgresql.service
+
+[Service]
+User=quire
+Group=quire
+StateDirectory=quire
+ExecStart=/usr/local/bin/quire-server serve --config /etc/quire/quire-server.toml
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ReadWritePaths=/var/lib/quire
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

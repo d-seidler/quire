@@ -1,0 +1,167 @@
+/* PDF viewer. Colours come from styles.css; pages stay white in dark mode. */
+.viewer { background: var(--desk); }
+
+.viewer-toolbar {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  user-select: none;
+}
+/* Standing alone (not inside the app's PDF bar). */
+.viewer > .viewer-toolbar { flex: none; height: 38px; padding: 0 8px; border-bottom: 1px solid var(--border); background: var(--bg); }
+.viewer-gap { flex: 1; }
+.viewer-btn { font-size: 15px; line-height: 1; }
+.viewer-btn.active { color: var(--accent); background: var(--accent-soft); }
+.viewer-zoom { min-width: 42px; text-align: center; color: var(--fg); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.viewer-pageno {
+  margin-left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fg-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* A narrow PDF column drops what the zoom steps also reach. */
+@container pdf (max-width: 440px) { .viewer-btn.btn-icon:not(.viewer-source, .viewer-back), .viewer-gap { display: none; } .viewer-pageno { margin-left: auto; } }
+@container pdf (max-width: 360px) {
+  .viewer-zoom, .viewer-btn.viewer-source { display: none; }
+}
+.viewer-pageno[hidden] { display: none; }
+.viewer-page-input {
+  width: 2.8em;
+  padding: 2px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  user-select: text;
+}
+.viewer-page-input:focus { outline: none; border-color: var(--accent); }
+
+.viewer-scroll {
+  position: relative; /* offsetTop of the pages is measured against this */
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  outline: none;
+}
+
+/* Padding and gap: keep in sync with PAD in index.ts. */
+.viewer-pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  width: max-content;
+  min-width: 100%;
+}
+
+.viewer-page {
+  position: relative;
+  flex: none;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgb(16 24 40 / 0.06), 0 2px 8px rgb(16 24 40 / 0.14);
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+}
+.viewer-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.viewer-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-muted);
+}
+.viewer-empty[hidden] { display: none; }
+
+/* Forward-search marker. */
+.viewer-marker {
+  position: absolute;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent), transparent 75%);
+  pointer-events: none;
+  animation: viewer-marker-fade 1.5s ease-in forwards;
+}
+@keyframes viewer-marker-fade {
+  0%, 50% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+/* PDF.js text layer (from pdfjs-dist/web/pdf_viewer.css, reduced). */
+.textLayer {
+  position: absolute;
+  text-align: initial;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  z-index: 1;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.textLayer .markedContent { display: contents; }
+.textLayer span[role="img"] { user-select: none; cursor: default; }
+.textLayer ::selection { background: rgb(0 0 255 / 0.25); }
+.textLayer br::selection { background: transparent; }
+.textLayer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  user-select: none;
+}
+.textLayer.selecting .endOfContent { top: 0; }
+
+/* Links (Verweise, Verzeichnis, Zitate, URLs) über der Textebene. */
+.linkLayer { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.viewer-link {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 2px;
+}
+.viewer-link:hover { background: rgb(0 0 255 / 0.12); outline: 1px solid rgb(0 0 255 / 0.35); }

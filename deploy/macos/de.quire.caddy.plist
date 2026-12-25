@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>de.quire.caddy</string>
+  <key>UserName</key><string>_quire</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>CADDY_BIN</string>
+    <string>run</string><string>--adapter</string><string>caddyfile</string>
+    <string>--config</string><string>/usr/local/etc/quire/Caddyfile</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>/usr/local/var/quire-caddy</string>
+    <key>XDG_DATA_HOME</key><string>/usr/local/var/quire-caddy/data</string>
+    <key>XDG_CONFIG_HOME</key><string>/usr/local/var/quire-caddy/config</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>StandardOutPath</key><string>/usr/local/var/log/quire/caddy.log</string>
+  <key>StandardErrorPath</key><string>/usr/local/var/log/quire/caddy.log</string>
+</dict>
+</plist>

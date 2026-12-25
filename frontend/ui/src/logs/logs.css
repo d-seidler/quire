@@ -1,0 +1,39 @@
+/* Logs panel below the PDF. */
+.lg { display: flex; flex-direction: column; min-height: 0; flex: 1 1 0; background: var(--bg); }
+.lg-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 4px 0 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+.lg-title { font-weight: 600; font-size: 13px; color: var(--fg); }
+.lg-counts { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-close { border-color: transparent; background: transparent; color: var(--fg-muted); padding: 0 6px; font-size: 14px; line-height: 1; }
+.lg-close:hover { color: var(--fg); }
+.lg-list { flex: 1 1 0; overflow: auto; }
+.lg-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  width: 100%;
+  padding: 5px 10px;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+.lg-item:hover:not(:disabled) { background: var(--hover); }
+.lg-item:disabled { cursor: default; color: inherit; }
+.lg-kind { font-size: 11px; font-weight: 600; }
+.lg-item[data-severity="error"] .lg-kind { color: var(--error); }
+.lg-item[data-severity="warning"] .lg-kind { color: var(--warning); }
+.lg-message { word-break: break-word; }
+.lg-where { font-family: var(--font-mono); font-size: 12px; color: var(--fg-muted); }
+.lg-hint { grid-column: 2 / -1; font-size: 12px; color: var(--fg-muted); }
+.lg-empty { margin: 10px; color: var(--fg-muted); }

@@ -1,0 +1,137 @@
+/* App shell. Module styles live next to their modules. */
+:root {
+  --bg: #ffffff;
+  --bg-alt: #f6f7f9;
+  --border: #e1e5eb;
+  --border-strong: #cbd2dc;
+  --fg: #1a212c;
+  --fg-muted: #647084;
+  --accent: #2563eb;
+  --hover: rgb(26 33 44 / 0.06);
+  --accent-soft: color-mix(in srgb, var(--accent) 11%, transparent);
+  /* Dark frame (top bar and icon rail), the same idea in both colour schemes. */
+  --chrome: #1d2636;
+  --chrome-fg: #eef1f6;
+  --chrome-muted: #a7b1c2;
+  --chrome-hover: rgb(255 255 255 / 0.1);
+  --chrome-active: rgb(255 255 255 / 0.17);
+  --chrome-line: rgb(255 255 255 / 0.16);
+  /* Grey behind the PDF pages. */
+  --desk: #e9ecf1;
+  --radius: 6px;
+  /* Tabs, PDF toolbar and panel headers line up. */
+  --bar-height: 38px;
+  --shadow: 0 8px 24px rgb(16 24 40 / 0.16);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.08);
+  --error: #dc2626;
+  --warning: #d97706;
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b2029;
+    --bg-alt: #212733;
+    --border: #323a48;
+    --border-strong: #465064;
+    --fg: #e5e9f0;
+    --fg-muted: #9aa5b6;
+    --hover: rgb(255 255 255 / 0.07);
+    --chrome: #11151d;
+    --desk: #161a22;
+    --shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35);
+    --accent: #60a5fa;
+    --error: #f87171;
+    --warning: #fbbf24;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  display: flex;
+  flex-direction: column;
+  font: 13px/1.4 var(--font-ui);
+  background: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+}
+/* Desktop app: the frame (shell/shell.css) fills the window; contents of its top bar below. */
+#shell { flex: 1 1 0; min-height: 0; }
+.qs-top .project-name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+/* Dot in front of the track-changes button: filled while changes are tracked. */
+.suggest-toggle::before, .qs-top .review-track > button::before {
+  content: ""; display: inline-block; flex: none; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%;
+  border: 1.5px solid var(--chrome-muted); vertical-align: 0;
+}
+.suggest-toggle[aria-pressed="true"]::before, .qs-top .review-track > button[aria-pressed="true"]::before {
+  background: #4ade80; border-color: #4ade80;
+}
+.review-btn.has-others:not(.active)::after {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 5px; border-radius: 50%;
+  background: var(--warning); vertical-align: middle;
+}
+/* The one toolbar above the PDF: logs, download, then the viewer's zoom and pages. */
+.qs-pdf { container: pdf / inline-size; }
+.pdf-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--bar-height);
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.logs-btn { position: relative; }
+.logs-btn.active { color: var(--accent); background: var(--accent-soft); }
+.logs-count {
+  position: absolute; top: -1px; right: -2px;
+  display: inline-block; min-width: 15px; padding: 0 4px; border-radius: 8px;
+  font-size: 10px; font-weight: 600; line-height: 15px; text-align: center; color: var(--bg); background: var(--fg-muted);
+}
+.logs-count[hidden] { display: none; }
+.logs-count[data-kind="error"] { background: var(--error); }
+.logs-count[data-kind="warning"] { background: var(--warning); }
+#sidebar { flex: 1 1 0; min-height: 0; overflow: auto; background: var(--bg-alt); }
+#editor { overflow: hidden; display: flex; flex-direction: column; position: relative; }
+/* Vorschau (Bilder, PDFs) über dem Editorbereich. */
+#preview { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; background: var(--bg); }
+#preview[hidden] { display: none; }
+/* Verlauf liegt wie die Vorschau über dem Editorbereich. */
+#verlauf { position: absolute; inset: 0; z-index: 11; display: flex; flex-direction: column; background: var(--bg); }
+#verlauf[hidden] { display: none; }
+/* The editor's floating hints (z-index 500) stay below both. */
+#editor:has(> :is(#preview, #verlauf):not([hidden])) .cm-tooltip { display: none; }
+/* Review-Panel (standardmäßig am rechten Rand). */
+#review { overflow: auto; background: var(--bg-alt); }
+#review[hidden] { display: none; }
+#presence { display: inline-flex; align-items: center; }
+#presence:not(:has(.sh-avatar)) { display: none; }
+#viewer { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+#status { color: var(--fg-muted); }
+#status[data-kind="error"] { color: var(--error); }
+button {
+  font: inherit;
+  padding: 4px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+}
+/* `:where`: any class with its own background wins. */
+button:where(:hover:not(:disabled)) { background: color-mix(in srgb, var(--fg) 5%, var(--bg)); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+::placeholder { color: var(--fg-muted); opacity: 0.85; }
+/* Icons and icon buttons (icons.ts). */
+.ic { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.btn-icon { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.btn-icon[hidden] { display: none; }
+.icon-only { width: 28px; height: 28px; padding: 0; border-color: transparent; background: transparent; color: var(--fg-muted); }
+.icon-only:where(:hover:not(:disabled)) { background: var(--hover); color: var(--fg); }
+.icon-only:disabled { opacity: 0.4; cursor: default; }
+.icon-only > .btn-label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}

@@ -1,0 +1,38 @@
+import { register } from "../i18n";
+
+export const t = register("preview", {
+  de: {
+    zoomOut: "Verkleinern (Strg/⌘ −)",
+    zoomIn: "Vergrößern (Strg/⌘ +)",
+    fit: "Einpassen",
+    fitTitle: "In den Bereich einpassen (Strg/⌘ 0)",
+    actual: "Originalgröße",
+    close: "Vorschau schließen (Esc)",
+    error: "Vorschau von {name} nicht möglich: {error}",
+    noSize: "ohne feste Größe",
+    imageError: "Bild kann nicht gelesen werden",
+    unsupported: "Dateityp wird nicht unterstützt",
+    emptyPdf: "PDF ohne Seiten",
+    pages_one: "{count} Seite",
+    pages_other: "{count} Seiten",
+    page: "Seite {page} / {total}",
+    percent: "{value} %",
+  },
+  en: {
+    zoomOut: "Zoom out (Ctrl/⌘ −)",
+    zoomIn: "Zoom in (Ctrl/⌘ +)",
+    fit: "Fit",
+    fitTitle: "Fit to area (Ctrl/⌘ 0)",
+    actual: "Actual size",
+    close: "Close preview (Esc)",
+    error: "Could not preview {name}: {error}",
+    noSize: "no fixed size",
+    imageError: "Could not read image",
+    unsupported: "Unsupported file type",
+    emptyPdf: "PDF has no pages",
+    pages_one: "{count} page",
+    pages_other: "{count} pages",
+    page: "Page {page} / {total}",
+    percent: "{value}%",
+  },
+});

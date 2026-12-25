@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>de.quire.server</string>
+  <key>UserName</key><string>_quire</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/quire/bin/quire-server</string>
+    <string>serve</string><string>--config</string>
+    <string>/usr/local/etc/quire/quire-server.toml</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>StandardOutPath</key><string>/usr/local/var/log/quire/server.log</string>
+  <key>StandardErrorPath</key><string>/usr/local/var/log/quire/server.log</string>
+</dict>
+</plist>

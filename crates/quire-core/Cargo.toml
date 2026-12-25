@@ -1,0 +1,27 @@
+[package]
+name = "quire-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Project world, compilation and shared types for the Typst writing app."
+
+[dependencies]
+typst.workspace = true
+typst-kit = { workspace = true, features = ["embedded-fonts"] }
+typst-ide.workspace = true
+typst-layout.workspace = true
+typst-render.workspace = true
+typst-pdf.workspace = true
+typst-syntax.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+parking_lot.workspace = true
+
+[features]
+# Disk world with system fonts, local and downloaded packages (desktop app, MCP). Without it
+# only the in-memory world for the browser (crate quire-wasm) is built.
+default = ["native"]
+native = ["typst-kit/scan-fonts", "typst-kit/system-files", "typst-kit/system-packages", "typst-kit/universe-packages", "typst-kit/system-downloader", "typst-kit/datetime"]
+
+[dev-dependencies]
+tempfile.workspace = true

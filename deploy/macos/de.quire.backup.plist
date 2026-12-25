@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>de.quire.backup</string>
+  <key>UserName</key><string>_quire</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/bash</string><string>/usr/local/quire/bin/backup.sh</string></array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/opt/homebrew/opt/postgresql@17/bin:/usr/bin:/bin</string>
+    <key>PGDATABASE</key><string>quire</string>
+    <key>PGUSER</key><string>quire</string>
+    <key>PGHOST</key><string>127.0.0.1</string>
+    <key>DATA_DIR</key><string>/usr/local/var/quire</string>
+    <key>BACKUP_DIR</key><string>/usr/local/var/backups/quire</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>30</integer></dict>
+  <key>StandardOutPath</key><string>/usr/local/var/log/quire/backup.log</string>
+  <key>StandardErrorPath</key><string>/usr/local/var/log/quire/backup.log</string>
+</dict>
+</plist>
