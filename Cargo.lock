@@ -4942,7 +4942,7 @@ dependencies = [
 
 [[package]]
 name = "quire"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "base64 0.22.1",
  "parking_lot",
@@ -4966,7 +4966,7 @@ dependencies = [
 
 [[package]]
 name = "quire-collab"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "axum",
  "notify-debouncer-full",
@@ -4985,7 +4985,7 @@ dependencies = [
 
 [[package]]
 name = "quire-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "parking_lot",
  "serde",
@@ -5002,7 +5002,7 @@ dependencies = [
 
 [[package]]
 name = "quire-history"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "tempfile",
@@ -5011,7 +5011,7 @@ dependencies = [
 
 [[package]]
 name = "quire-ide"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "quire-core",
  "serde",
@@ -5023,7 +5023,7 @@ dependencies = [
 
 [[package]]
 name = "quire-loadtest"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "clap",
  "futures-util",
@@ -5036,7 +5036,7 @@ dependencies = [
 
 [[package]]
 name = "quire-mcp"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -5053,7 +5053,7 @@ dependencies = [
 
 [[package]]
 name = "quire-project"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "globset",
  "ignore",
@@ -5069,7 +5069,7 @@ dependencies = [
 
 [[package]]
 name = "quire-server"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "argon2",
  "axum",
@@ -5105,7 +5105,7 @@ dependencies = [
 
 [[package]]
 name = "quire-sync"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "quire-core",
  "serde",
@@ -5117,7 +5117,7 @@ dependencies = [
 
 [[package]]
 name = "quire-wasm"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "console_error_panic_hook",
  "js-sys",

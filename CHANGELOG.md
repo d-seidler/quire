@@ -4,6 +4,12 @@ Alle sichtbaren Änderungen stehen hier, die neueste Version oben. Der Release-W
 (`.github/workflows/release.yml`) nimmt den obersten Abschnitt als Release-Text; neue Einträge
 also unter einer neuen Überschrift `## <version> (<datum>)` ergänzen, bevor ein Tag gesetzt wird.
 
+## 0.1.2 (2026-12-25)
+
+### Entfernt
+
+- **Hilfe:** Der Abschnitt „Dieser Bericht“ beschrieb eine einzelne Berichtsvorlage und fehlt in der öffentlichen Version.
+
 ## 0.1.1 (2026-12-25)
 
 ### Neu
